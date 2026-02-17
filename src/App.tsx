@@ -11,6 +11,27 @@ function App() {
   const [bookTitle, setBookTitle] = useState('');
 
   useEffect(() => {
+    // Check URL params first (bot-generated "book link")
+    const params = new URLSearchParams(window.location.search);
+    const urlSupabaseUrl = params.get('url');
+    const urlAnonKey = params.get('key');
+    const urlTable = params.get('table');
+
+    if (urlSupabaseUrl && urlAnonKey) {
+      const urlConfig: SupabaseConfig = {
+        url: decodeURIComponent(urlSupabaseUrl),
+        anonKey: decodeURIComponent(urlAnonKey),
+        tableName: urlTable ? decodeURIComponent(urlTable) : 'chapters',
+      };
+      setConfig(urlConfig);
+      localStorage.setItem('supabaseConfig', JSON.stringify(urlConfig));
+      setStep('upload');
+      // Clean URL so credentials aren't visible in browser bar
+      window.history.replaceState({}, '', window.location.pathname);
+      return;
+    }
+
+    // Fall back to localStorage
     const saved = localStorage.getItem('supabaseConfig');
     if (saved) {
       const parsed = JSON.parse(saved);
